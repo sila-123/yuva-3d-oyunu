@@ -1,0 +1,238 @@
+{
+  "info": {
+    "name": "Sıcak Yuva 3D Web API",
+    "_postman_id": "8e1d9b8c-7f12-4c2f-b65a-119b4a0f3c21",
+    "description": "Çankırı Karatekin Üniversitesi Yapay Zeka Destekli Uygulama Geliştirme Ödevi — Sıcak Yuva 3D ASP.NET Core Clean Architecture Web API koleksiyonu.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5007",
+      "type": "string"
+    },
+    {
+      "key": "jwtToken",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "System",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [ "{{baseUrl}}" ],
+              "path": [ "health" ]
+            }
+          }
+        },
+        {
+          "name": "OpenAPI / Swagger JSON",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/swagger/v1/swagger.json",
+              "host": [ "{{baseUrl}}" ],
+              "path": [ "swagger", "v1", "swagger.json" ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.token) { pm.collectionVariables.set('jwtToken', json.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"ayse_oyuncu\",\n  \"email\": \"ayse@ornek.com\",\n  \"password\": \"SicakYuva123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [ "{{baseUrl}}" ],
+              "path": [ "api", "auth", "register" ]
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.token) { pm.collectionVariables.set('jwtToken', json.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"ayse@ornek.com\",\n  \"password\": \"SicakYuva123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [ "{{baseUrl}}" ],
+              "path": [ "api", "auth", "login" ]
+            }
+          }
+        },
+        {
+          "name": "Get Current User Profile (/me)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [ "{{baseUrl}}" ],
+              "path": [ "api", "auth", "me" ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Game State",
+      "item": [
+        {
+          "name": "Get Game State",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/game/state",
+              "host": [ "{{baseUrl}}" ],
+              "path": [ "api", "game", "state" ]
+            }
+          }
+        },
+        {
+          "name": "Save Game State & Progression",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"state\": {\n    \"progressionVersion\": 2,\n    \"gold\": 260,\n    \"day\": 3,\n    \"lang\": \"en\",\n    \"level\": 2,\n    \"cefrTier\": \"A1\",\n    \"masteredWords\": {\n      \"A1\": [\"elma\", \"anahtar\", \"kitap\"],\n      \"A2\": [],\n      \"B1\": [],\n      \"B2\": []\n    },\n    \"levelStats\": {\n      \"uniqueTrWords\": [\"elma\"],\n      \"harvestCount\": 3,\n      \"salesCount\": 1,\n      \"cabinetFinds\": 1,\n      \"quizCorrect\": 0,\n      \"plotsBuilt\": 0\n    },\n    \"materials\": {\n      \"wood\": 5,\n      \"brick\": 2,\n      \"glass\": 1,\n      \"tile\": 0,\n      \"fertilizer\": 3\n    }\n  },\n  \"progression\": {\n    \"progressionVersion\": 2,\n    \"level\": 2,\n    \"cefrTier\": \"A1\",\n    \"masteredWords\": {\n      \"A1\": [\"elma\", \"anahtar\", \"kitap\"],\n      \"A2\": [],\n      \"B1\": [],\n      \"B2\": []\n    }\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/game/state",
+              "host": [ "{{baseUrl}}" ],
+              "path": [ "api", "game", "state" ]
+            }
+          }
+        },
+        {
+          "name": "Reset Game State",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/game/state",
+              "host": [ "{{baseUrl}}" ],
+              "path": [ "api", "game", "state" ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vocabulary",
+      "item": [
+        {
+          "name": "Get All Vocabulary Words",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vocabulary",
+              "host": [ "{{baseUrl}}" ],
+              "path": [ "api", "vocabulary" ]
+            }
+          }
+        },
+        {
+          "name": "Get Vocabulary By CEFR (A1)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vocabulary?cefr=A1",
+              "host": [ "{{baseUrl}}" ],
+              "path": [ "api", "vocabulary" ],
+              "query": [
+                {
+                  "key": "cefr",
+                  "value": "A1"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
