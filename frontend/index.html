@@ -42,6 +42,7 @@
 
     <div class="hud-group">
       <button class="hud-btn hud-btn-word" id="btnHudWordGuess" title="Kelime Tahmini & Nesne Avı">🔍 Kelime Tahmin Et</button>
+      <button type="button" class="hud-btn hud-btn-hint" id="btnHudHint" title="Aktif hedef/görev için konum ve 3D işaretçi ipucu göster (H)">💡 İpucu</button>
       <button class="hud-btn hud-btn-decor hidden" id="btnToggleDecorMode" title="İç Mekan Eşya Yerleştirme Modu">🛋️ Dekorasyon Modu</button>
       <button class="hud-btn hud-btn-lang" id="btnToggleLang" title="Dil Değiştir (Türkçe / English)">🌐 TR</button>
       <button class="hud-btn hud-btn-amber" id="btnSurpriseQuiz">
@@ -62,6 +63,13 @@
   <div class="hunt-hud-pill hidden" id="huntHudPill">
     <span id="huntHudText">🔍 Evde 0/4 nesne toplandı</span>
     <div class="hunt-dots" id="huntDots"></div>
+    <button type="button" class="hunt-hint-btn" id="btnHuntHint" title="Aranan nesnenin yerini 3D sahnede göster">💡 İpucu</button>
+  </div>
+
+  <!-- YAZILI İPUCU ÇUBUĞU (İpucu aktif edildiğinde görünür) -->
+  <div class="hint-banner-pill hidden" id="hintBanner" role="status" aria-live="polite">
+    <span id="hintBannerText"></span>
+    <button type="button" class="hint-banner-close" id="btnCloseHintBanner" aria-label="İpucunu kapat">✕</button>
   </div>
 
   <!-- YAKINLAŞMA (PROXIMITY) ETKİLEŞİM BUTONU (EKRAN ORTA-ALT) -->

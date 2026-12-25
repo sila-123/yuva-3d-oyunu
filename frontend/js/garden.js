@@ -49,7 +49,10 @@ window.YuvaGame = window.YuvaGame || {};
     plot.fertilized = false;
 
     G.audio.plant();
-    if (G.world3d) G.world3d.burstAtPlot(index, 0x74c26d);
+    if (G.world3d) {
+      G.world3d.burstAtPlot(index, 0x74c26d);
+      if (G.world3d.clearHint) G.world3d.clearHint('plot', index);
+    }
     G.save();
     render();
     G.ui.updateHUD();
@@ -66,6 +69,7 @@ window.YuvaGame = window.YuvaGame || {};
     plot.watered = true;
     plot.plantedAt -= 10000; // 10 saniye hızlandır
     G.audio.water();
+    if (G.world3d && G.world3d.clearHint) G.world3d.clearHint('plot', index);
     G.save();
     render();
   }
@@ -86,6 +90,7 @@ window.YuvaGame = window.YuvaGame || {};
     plot.fertilized = true;
     plot.plantedAt -= plot.duration * 1000; // Anında olgunlaştır
     G.audio.harvest();
+    if (G.world3d && G.world3d.clearHint) G.world3d.clearHint('plot', index);
     G.ui.toast('✨ Gübre uygulandı! Bitki anında olgunlaştı!', 'success');
     G.save();
     render();
@@ -108,7 +113,10 @@ window.YuvaGame = window.YuvaGame || {};
     plot.fertilized = false;
 
     G.audio.harvest();
-    if (G.world3d) G.world3d.burstAtPlot(index, 0xffd65c);
+    if (G.world3d) {
+      G.world3d.burstAtPlot(index, 0xffd65c);
+      if (G.world3d.clearHint) G.world3d.clearHint('plot', index);
+    }
     G.ui.toast(`🧺 +${yieldAmt} ${crop.emoji} ${crop.name} hasat edildi!`, 'success');
     G.addQuestProgress('harvest', yieldAmt);
     if (G.recordLevelProgress) G.recordLevelProgress('harvestCount', yieldAmt);
@@ -141,6 +149,7 @@ window.YuvaGame = window.YuvaGame || {};
   // Satış Tezgahı Modalı
   function openStall() {
     G.audio.click();
+    if (G.world3d && G.world3d.clearHint) G.world3d.clearHint('stall');
     renderStallModal();
     els.stallModal.classList.remove('hidden');
   }

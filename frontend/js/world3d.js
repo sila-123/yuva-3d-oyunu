@@ -94,6 +94,8 @@ window.YuvaGame = window.YuvaGame || {};
   let lastProximityKey = '';
   let cabinets = []; // { id, label, worldPos, isOpen, pivots, floor }
   let environmentObjects = []; // { id, mesh, x, z, radius } — otomatik temizlenebilir doğa objeleri
+  let hintBeacon = null; // 3D parlak işaretçi (ok + halka + ışık huzmesi)
+  let activeHint = null; // { type, uid?, plotIndex?, plotId?, category?, expectedPhase?, worldPos, text }
 
   // Serbest İç Dekorasyon Modu Durumu (Ücretli + Renk Özelleştirme + %50 İade)
   let decorMode = false;
@@ -112,38 +114,38 @@ window.YuvaGame = window.YuvaGame || {};
   // 28 Saklanma Noktası (İlk 10 nokta KAPALI DOLAPLARIN İÇ RAFLARINDA!)
   const ROOM_SPOTS_3D = [
     // --- KAPALI DOLAP İÇİ RAFLAR (Kapağı açmadan görünmez ve alınamaz!) ---
-    { x: -7.42, y: 0.52, z: 0.5, floor: 1, cabinetId: 'cab_kitchen_1' },          // Mutfak Alt Dolap #1
-    { x: -7.42, y: 0.52, z: 2.4, floor: 1, cabinetId: 'cab_kitchen_2' },          // Mutfak Alt Dolap #2
-    { x: -7.58, y: 2.15, z: 0.5, floor: 1, cabinetId: 'cab_kitchen_upper_1' },    // Mutfak ÜST Dolap #1
-    { x: -7.58, y: 2.15, z: 2.4, floor: 1, cabinetId: 'cab_kitchen_upper_2' },    // Mutfak ÜST Dolap #2
-    { x: 2.1, y: 0.48, z: -4.95, floor: 1, cabinetId: 'cab_tv_1' },               // TV Ünitesi Dolabı
-    { x: 7.42, y: 0.54, z: 2.5, floor: 1, cabinetId: 'cab_hobby' },               // Koltuk Yanı Komidin/Şifonyer
-    { x: -7.35, y: 4.58, z: -0.2, floor: 2, cabinetId: 'cab_wardrobe' },          // 2. Kat Gardırop
-    { x: -4.25, y: 4.12, z: 4.3, floor: 2, cabinetId: 'cab_study' },              // 2. Kat Çalışma Dolabı
-    { x: -4.05, y: 4.04, z: -5.0, floor: 2, cabinetId: 'cab_nightstand' },        // 2. Kat Yatak Yanı Komidini!
-    { x: 4.7, y: 4.12, z: 5.17, floor: 2, cabinetId: 'cab_bath_vanity' },         // 2. Kat Banyo Lavabo Dolabı!
+    { x: -7.42, y: 0.52, z: 0.5, floor: 1, cabinetId: 'cab_kitchen_1', area: '1. Kat • Mutfak', hint: 'Mutfak Alt Dolap #1 içinde (kapağı E ile aç)' },
+    { x: -7.42, y: 0.52, z: 2.4, floor: 1, cabinetId: 'cab_kitchen_2', area: '1. Kat • Mutfak', hint: 'Mutfak Alt Dolap #2 içinde (kapağı E ile aç)' },
+    { x: -7.58, y: 2.15, z: 0.5, floor: 1, cabinetId: 'cab_kitchen_upper_1', area: '1. Kat • Mutfak', hint: 'Mutfak Üst Dolap #1 içinde (üst kapağı aç)' },
+    { x: -7.58, y: 2.15, z: 2.4, floor: 1, cabinetId: 'cab_kitchen_upper_2', area: '1. Kat • Mutfak', hint: 'Mutfak Üst Dolap #2 içinde (üst kapağı aç)' },
+    { x: 2.1, y: 0.48, z: -4.95, floor: 1, cabinetId: 'cab_tv_1', area: '1. Kat • Salon', hint: 'Şömine yanındaki TV Ünitesi dolabının içinde' },
+    { x: 7.42, y: 0.54, z: 2.5, floor: 1, cabinetId: 'cab_hobby', area: '1. Kat • Hobi Odası', hint: 'Koltuk yanındaki şifonyer dolabının içinde' },
+    { x: -7.35, y: 4.58, z: -0.2, floor: 2, cabinetId: 'cab_wardrobe', area: '2. Kat • Yatak Odası', hint: 'Çift kapaklı Gardırobun içinde' },
+    { x: -4.25, y: 4.12, z: 4.3, floor: 2, cabinetId: 'cab_study', area: '2. Kat • Çalışma Odası', hint: 'Çalışma Odası dolabının içinde' },
+    { x: -4.05, y: 4.04, z: -5.0, floor: 2, cabinetId: 'cab_nightstand', area: '2. Kat • Yatak Odası', hint: 'Yatak yanındaki komidinin içinde' },
+    { x: 4.7, y: 4.12, z: 5.17, floor: 2, cabinetId: 'cab_bath_vanity', area: '2. Kat • Banyo', hint: 'Banyo lavabo dolabının içinde' },
 
     // --- 1. KAT AÇIK MEKAN SAKLANMA NOKTALARI ---
-    { x: -5.4, y: 1.12, z: 1.6, floor: 1 },     // Mutfak beyaz mermer ada tezgahı
-    { x: -7.3, y: 1.06, z: -1.4, floor: 1 },    // Mutfak yan tezgah
-    { x: -1.8, y: 1.62, z: -5.55, floor: 1 },   // Yüksek pencere pervazı
-    { x: 1.7, y: 2.42, z: -4.9, floor: 1 },     // Şömine üstü
-    { x: 0.1, y: 0.12, z: -1.1, floor: 1 },     // Koyu meşe sehpa altı
-    { x: 0.7, y: 0.72, z: -1.2, floor: 1 },     // Orta sehpa üstü
-    { x: -2.4, y: 0.74, z: -1.4, floor: 1 },    // Açık gri L-koltuk köşesi
-    { x: -1.0, y: 0.90, z: 2.9, floor: 1 },     // 6 kişilik koyu meşe yemek masası üstü
-    { x: 5.55, y: 0.66, z: 4.4, floor: 1 },     // Hobi / Misafir odası sehpası
-    { x: 7.05, y: 0.74, z: 4.15, floor: 1 },    // Hobi odası berjer koltuk
+    { x: -5.4, y: 1.12, z: 1.6, floor: 1, area: '1. Kat • Mutfak', hint: 'Beyaz mermer mutfak adasının üzerinde' },
+    { x: -7.3, y: 1.06, z: -1.4, floor: 1, area: '1. Kat • Mutfak', hint: 'Mutfak yan tezgahının üzerinde' },
+    { x: -1.8, y: 1.62, z: -5.55, floor: 1, area: '1. Kat • Salon', hint: 'Yüksek pencere pervazının üzerinde' },
+    { x: 1.7, y: 2.42, z: -4.9, floor: 1, area: '1. Kat • Salon', hint: 'Şöminenin üst rafında' },
+    { x: 0.1, y: 0.12, z: -1.1, floor: 1, area: '1. Kat • Salon', hint: 'Koyu meşe orta sehpanın altında' },
+    { x: 0.7, y: 0.72, z: -1.2, floor: 1, area: '1. Kat • Salon', hint: 'Koyu meşe orta sehpanın üzerinde' },
+    { x: -2.4, y: 0.74, z: -1.4, floor: 1, area: '1. Kat • Salon', hint: 'Açık gri L-koltuğun köşesinde' },
+    { x: -1.0, y: 0.90, z: 2.9, floor: 1, area: '1. Kat • Yemek Alanı', hint: '6 kişilik yemek masasının üzerinde' },
+    { x: 5.55, y: 0.66, z: 4.4, floor: 1, area: '1. Kat • Hobi Odası', hint: 'Hobi odası yan sehpasının üzerinde' },
+    { x: 7.05, y: 0.74, z: 4.15, floor: 1, area: '1. Kat • Hobi Odası', hint: 'Hobi odası yeşil berjer koltuğun üzerinde' },
 
     // --- 2. KAT (ASMA KAT) SAKLANMA NOKTALARI ---
-    { x: -6.0, y: 4.38, z: -4.1, floor: 2 },    // Yatak yastıkları yanı
-    { x: -4.05, y: 4.36, z: -5.0, floor: 2 },   // Beyaz-krem komodin üstü
-    { x: 4.6, y: 4.58, z: 5.1, floor: 2 },      // Yeni güney-doğu banyo mermer lavabo tezgahı
-    { x: -6.1, y: 4.54, z: 4.3, floor: 2 },     // 2. Kat çalışma masası üstü
-    { x: -1.8, y: 4.55, z: 5.25, floor: 2 },    // 2. Kat Dolu Kitaplık alt rafı!
-    { x: -0.4, y: 5.25, z: 5.25, floor: 2 },    // 2. Kat Dolu Kitaplık orta rafı!
-    { x: 0.1, y: 5.95, z: 5.25, floor: 2 },     // 2. Kat Dolu Kitaplık üst rafı!
-    { x: 2.0, y: 4.34, z: -4.1, floor: 2 }      // 2. Kat yeni dinlenme köşesi sehpası
+    { x: -6.0, y: 4.38, z: -4.1, floor: 2, area: '2. Kat • Yatak Odası', hint: 'Çift kişilik yatağın yastıkları yanında' },
+    { x: -4.05, y: 4.36, z: -5.0, floor: 2, area: '2. Kat • Yatak Odası', hint: 'Yatak yanı komodinin üzerinde' },
+    { x: 4.6, y: 4.58, z: 5.1, floor: 2, area: '2. Kat • Banyo', hint: 'Banyo mermer lavabo tezgahının üzerinde' },
+    { x: -6.1, y: 4.54, z: 4.3, floor: 2, area: '2. Kat • Çalışma Odası', hint: 'Çalışma masasının üzerinde' },
+    { x: -1.8, y: 4.55, z: 5.25, floor: 2, area: '2. Kat • Kitaplık', hint: 'Büyük ahşap kitaplığın alt rafında' },
+    { x: -0.4, y: 5.25, z: 5.25, floor: 2, area: '2. Kat • Kitaplık', hint: 'Büyük ahşap kitaplığın orta rafında' },
+    { x: 0.1, y: 5.95, z: 5.25, floor: 2, area: '2. Kat • Kitaplık', hint: 'Büyük ahşap kitaplığın üst rafında' },
+    { x: 2.0, y: 4.34, z: -4.1, floor: 2, area: '2. Kat • Okuma Köşesi', hint: 'Okuma köşesindeki yan sehpanın üzerinde' }
   ];
 
   // Bahçe 6 Parsel Koordinatları (Genişletilmiş ev z=7.92 olduğu için bahçe z=11.0..17.6)
@@ -921,6 +923,287 @@ window.YuvaGame = window.YuvaGame || {};
     G.models3d.spawnBurst3D(scene, particles, entry.group.position.clone().add(new THREE.Vector3(0, 0.25, 0)), 0xffd65c);
     hiddenGroup.remove(entry.group);
     hiddenMeshes.splice(idx, 1);
+    if (activeHint && activeHint.type === 'hiddenItem' && activeHint.uid === uid) {
+      clearHint();
+    }
+  }
+
+  // ==========================================================================
+  // 3D İPUCU İŞARETÇİSİ (BEACON) VE YAZILI YÖNLENDİRME MOTORU
+  // ==========================================================================
+  function ensureHintBeacon() {
+    if (hintBeacon || !scene) return hintBeacon;
+    const g = new THREE.Group();
+
+    const pointerGroup = new THREE.Group();
+    pointerGroup.name = 'beaconPointer';
+    const arrowMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.5, 12), arrowMat);
+    cone.rotation.x = Math.PI;
+    cone.position.y = 0.95;
+    pointerGroup.add(cone);
+
+    const gem = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.18, 0),
+      new THREE.MeshBasicMaterial({ color: 0xf97316 })
+    );
+    gem.position.y = 1.42;
+    pointerGroup.add(gem);
+    g.add(pointerGroup);
+
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(0.52, 0.05, 10, 28),
+      new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.92 })
+    );
+    ring.name = 'beaconRing';
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 0.14;
+    g.add(ring);
+
+    const beam = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.08, 0.24, 1.75, 14),
+      new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.22, depthWrite: false })
+    );
+    beam.name = 'beaconBeam';
+    beam.position.y = 0.95;
+    g.add(beam);
+
+    const beaconLight = new THREE.PointLight(0xfde047, 1.4, 5.5);
+    beaconLight.position.set(0, 1.2, 0);
+    g.add(beaconLight);
+
+    g.visible = false;
+    scene.add(g);
+    hintBeacon = g;
+    return hintBeacon;
+  }
+
+  function setHintBanner(text) {
+    const banner = document.getElementById('hintBanner');
+    const textEl = document.getElementById('hintBannerText');
+    const hudBtn = document.getElementById('btnHudHint');
+    if (textEl) textEl.textContent = text || '';
+    if (banner) banner.classList.toggle('hidden', !text);
+    if (hudBtn) hudBtn.classList.toggle('active', Boolean(text));
+  }
+
+  function clearHint(matchType, matchId) {
+    if (matchType && activeHint) {
+      if (activeHint.type !== matchType) return;
+      if (matchId !== undefined) {
+        if (matchType === 'hiddenItem' && activeHint.uid !== matchId) return;
+        if (matchType === 'plot' && activeHint.plotIndex !== matchId) return;
+        if (matchType === 'townPlot' && activeHint.plotId !== matchId) return;
+      }
+    }
+    activeHint = null;
+    if (hintBeacon) hintBeacon.visible = false;
+    setHintBanner('');
+  }
+
+  function findBestRoomHiddenHint() {
+    if (!G.state || !G.state.room || !G.state.room.guessed) return null;
+    const uncollected = (G.state.room.spawnedItems || []).filter((it) => !it.collected);
+    if (!uncollected.length) return null;
+
+    let bestItem = null;
+    let bestSpot = null;
+    let bestDist = Infinity;
+
+    uncollected.forEach((it, idx) => {
+      const spot = ROOM_SPOTS_3D[(it.spotIndex || idx) % ROOM_SPOTS_3D.length];
+      const wx = spot.x * HS;
+      const wz = spot.z * HS;
+      const d = Math.hypot(pos.x - wx, pos.z - wz) + Math.abs(pos.y - spot.y) * 1.5;
+      if (d < bestDist) {
+        bestDist = d;
+        bestItem = it;
+        bestSpot = spot;
+      }
+    });
+
+    if (!bestItem || !bestSpot) return null;
+    const targetId = G.state.room.targetId;
+    const targetObj = (G.data.ENGLISH_WORD_MAP && G.data.ENGLISH_WORD_MAP[targetId])
+      || G.data.ROOM_OBJECTS.find((o) => o.id === targetId);
+    const dispName = targetObj
+      ? (G.state.lang === 'en' ? targetObj.enName : targetObj.name)
+      : 'Nesne';
+
+    let bx = bestSpot.x * HS;
+    let by = bestSpot.y + 0.1;
+    const bz = bestSpot.z * HS;
+
+    if (bestSpot.cabinetId) {
+      const cab = cabinets.find((c) => c.id === bestSpot.cabinetId);
+      if (cab && !cab.isOpen) {
+        if (bestSpot.cabinetId.startsWith('cab_kitchen_upper_')) {
+          bx += 0.55;
+          by = bestSpot.y + 0.15;
+        } else {
+          by = bestSpot.y + 0.65;
+        }
+      }
+    }
+
+    return {
+      type: 'hiddenItem',
+      uid: bestItem.uid,
+      worldPos: new THREE.Vector3(bx, by, bz),
+      text: `💡 İpucu (${dispName}): ${bestSpot.area} — ${bestSpot.hint}!`
+    };
+  }
+
+  function findGardenHint() {
+    if (!G.state || !G.garden) return null;
+    const plots = G.state.gardenPlots || [];
+
+    for (let i = 0; i < plots.length; i++) {
+      const st = G.garden.getPlotStatus(plots[i]);
+      if (!st.empty && st.ready) {
+        const crop = G.data.CROPS[plots[i].cropId];
+        const gp = GARDEN_PLOT_COORDS[i];
+        return {
+          type: 'plot',
+          plotIndex: i,
+          expectedPhase: 'ready',
+          worldPos: new THREE.Vector3(gp[0], 0.45, gp[1]),
+          text: `💡 İpucu (Bahçe): ${crop.emoji} ${crop.name} hasada hazır! Bahçedeki Parsel #${i + 1} yanına gidip E tuşuna bas.`
+        };
+      }
+    }
+
+    for (let i = 0; i < plots.length; i++) {
+      const st = G.garden.getPlotStatus(plots[i]);
+      if (!st.empty && !st.ready && !plots[i].watered) {
+        const crop = G.data.CROPS[plots[i].cropId];
+        const gp = GARDEN_PLOT_COORDS[i];
+        return {
+          type: 'plot',
+          plotIndex: i,
+          expectedPhase: 'water',
+          worldPos: new THREE.Vector3(gp[0], 0.4, gp[1]),
+          text: `💡 İpucu (Bahçe): ${crop.emoji} ${crop.name} sulama bekliyor! Bahçedeki Parsel #${i + 1} üzerine yaklaşıp sula.`
+        };
+      }
+    }
+
+    const totalHarvested = Object.values(G.state.harvested || {}).reduce((a, b) => a + b, 0);
+    if (totalHarvested > 0) {
+      return {
+        type: 'stall',
+        worldPos: new THREE.Vector3(4.8, 1.05, 18.2),
+        text: '💡 İpucu (Bahçe): Hasat ettiğin taze ürünleri ön bahçe çitindeki Satış Tezgahında satabilirsin!'
+      };
+    }
+
+    const totalSeeds = Object.values(G.state.seeds || {}).reduce((a, b) => a + b, 0);
+    if (totalSeeds > 0) {
+      const emptyIdx = plots.findIndex((p) => !p.cropId);
+      if (emptyIdx >= 0) {
+        const gp = GARDEN_PLOT_COORDS[emptyIdx];
+        return {
+          type: 'plot',
+          plotIndex: emptyIdx,
+          expectedPhase: 'empty',
+          worldPos: new THREE.Vector3(gp[0], 0.35, gp[1]),
+          text: `💡 İpucu (Bahçe): Boş olan Parsel #${emptyIdx + 1} yanına giderek elindeki tohumlardan ekebilirsin!`
+        };
+      }
+    }
+
+    return null;
+  }
+
+  function findTownHint() {
+    if (!G.state || !G.data || !G.data.TOWN_PLOTS) return null;
+    for (const pDef of G.data.TOWN_PLOTS) {
+      const st = G.state.town[pDef.id];
+      if (!st || !st.owned || !st.buildingType) {
+        const tp = TOWN_PLOT_POS[pDef.id];
+        return {
+          type: 'townPlot',
+          plotId: pDef.id,
+          worldPos: new THREE.Vector3(tp.x, 0.9, tp.z + 6.0),
+          text: !st || !st.owned
+            ? `💡 İpucu (Kasaba): ${pDef.name} önündeki arsa tabelasına yaklaşıp arsayı satın alabilirsin (${pDef.buyPrice} Altın).`
+            : `💡 İpucu (Kasaba): ${pDef.name} temeli hazır! Tabelaya yaklaşıp bina inşa edebilirsin.`
+        };
+      }
+    }
+    return null;
+  }
+
+  function findShopHint() {
+    if (!G.state || !G.state.daily || !Array.isArray(G.state.daily.shoppingList)) return null;
+    const nextItem = G.state.daily.shoppingList.find((it) => it.bought < it.target);
+    if (!nextItem) return null;
+
+    const isGrocery = (G.data.GROCERY_ITEMS || []).some((g) => g.id === nextItem.id);
+    const stallPos = isGrocery
+      ? new THREE.Vector3(15.8, 1.0, 7.4)
+      : new THREE.Vector3(21.6, 1.0, 11.8);
+
+    return {
+      type: 'market',
+      category: isGrocery ? 'grocery' : 'garden',
+      worldPos: stallPos,
+      text: `💡 İpucu (Çarşı): Günlük listedeki ${nextItem.emoji} ${nextItem.name} için Çarşı tezgahına uğra!`
+    };
+  }
+
+  function findRoomWordGuessHint() {
+    if (!G.state || !G.state.room || G.state.room.guessed) return null;
+    const onSecondFloor = pos.y > 2.0;
+    const stationPos = onSecondFloor
+      ? new THREE.Vector3(-6.1 * HS, 4.54, 4.3 * HS)
+      : new THREE.Vector3(0.3 * HS, 0.72, -1.1 * HS);
+    const placeLabel = onSecondFloor
+      ? '2. Kat Çalışma Masası üzerindeki'
+      : '1. Kat Salon Orta Sehpa üzerindeki';
+
+    return {
+      type: 'wordGuess',
+      worldPos: stationPos,
+      text: `💡 İpucu (Oda): Yeni nesne avını başlatmak için ${placeLabel} işaretçiye yaklaş ve E tuşuna bas (veya 🔍 Kelime Tahmin Et'i aç)!`
+    };
+  }
+
+  function resolveHintTarget(preferHiddenRoom) {
+    if (preferHiddenRoom) {
+      return findBestRoomHiddenHint() || findRoomWordGuessHint();
+    }
+
+    if (currentZone === 'garden') {
+      return findGardenHint() || findBestRoomHiddenHint() || findTownHint() || findShopHint() || findRoomWordGuessHint();
+    }
+    if (currentZone === 'town') {
+      return findTownHint() || findBestRoomHiddenHint() || findGardenHint() || findShopHint() || findRoomWordGuessHint();
+    }
+    if (currentZone === 'shop') {
+      return findShopHint() || findBestRoomHiddenHint() || findGardenHint() || findTownHint() || findRoomWordGuessHint();
+    }
+
+    return findBestRoomHiddenHint() || findRoomWordGuessHint() || findGardenHint() || findTownHint() || findShopHint();
+  }
+
+  function activateHint(options = {}) {
+    ensureHintBeacon();
+    const target = resolveHintTarget(Boolean(options.preferHiddenRoom));
+    if (!target) {
+      clearHint();
+      if (G.ui) G.ui.toast('✨ Şu an tüm aktif hedefler tamamlanmış görünüyor!');
+      return null;
+    }
+
+    activeHint = target;
+    if (hintBeacon) {
+      hintBeacon.position.copy(target.worldPos);
+      hintBeacon.visible = true;
+    }
+    setHintBanner(target.text);
+    if (G.audio) G.audio.click();
+    return target;
   }
 
   function syncPlots(plots, getPlotStatusFn) {
@@ -1884,6 +2167,37 @@ window.YuvaGame = window.YuvaGame || {};
       });
     });
 
+    // 3D İpucu İşaretçisi (Beacon) Parlama & Zıplama Animasyonu + Otomatik Kapanma
+    if (hintBeacon && activeHint) {
+      if (activeHint.type === 'plot' && G.state && G.garden) {
+        const pl = G.state.gardenPlots[activeHint.plotIndex];
+        const st = pl ? G.garden.getPlotStatus(pl) : null;
+        const stillValid = st && (
+          (activeHint.expectedPhase === 'ready' && !st.empty && st.ready) ||
+          (activeHint.expectedPhase === 'water' && !st.empty && !st.ready && !pl.watered) ||
+          (activeHint.expectedPhase === 'empty' && st.empty)
+        );
+        if (!stillValid) clearHint();
+      }
+      if (activeHint && hintBeacon.visible) {
+        const ptr = hintBeacon.getObjectByName('beaconPointer');
+        const ring = hintBeacon.getObjectByName('beaconRing');
+        const beam = hintBeacon.getObjectByName('beaconBeam');
+        if (ptr) {
+          ptr.position.y = Math.sin(sec * 4.5) * 0.2;
+          ptr.rotation.y = sec * 2.2;
+        }
+        if (ring) {
+          const s = 1 + Math.sin(sec * 5.2) * 0.16;
+          ring.scale.set(s, s, 1);
+          ring.rotation.z = sec * 1.4;
+        }
+        if (beam && beam.material) {
+          beam.material.opacity = 0.18 + Math.sin(sec * 4.0) * 0.08;
+        }
+      }
+    }
+
     G.models3d.updateParticles(scene, particles);
     renderer.render(scene, camera);
   }
@@ -1964,6 +2278,19 @@ window.YuvaGame = window.YuvaGame || {};
     const btnCam = document.getElementById('btnToggleCamMode');
     if (btnCam) btnCam.addEventListener('click', toggleCameraMode);
 
+    const btnHudHint = document.getElementById('btnHudHint');
+    if (btnHudHint) {
+      btnHudHint.addEventListener('click', () => activateHint({ preferHiddenRoom: false }));
+    }
+    const btnHuntHint = document.getElementById('btnHuntHint');
+    if (btnHuntHint) {
+      btnHuntHint.addEventListener('click', () => activateHint({ preferHiddenRoom: true }));
+    }
+    const btnCloseHintBanner = document.getElementById('btnCloseHintBanner');
+    if (btnCloseHintBanner) {
+      btnCloseHintBanner.addEventListener('click', () => clearHint());
+    }
+
     // Proximity buton tıklamaları
     const btnProx = document.getElementById('btnProximityAction');
     if (btnProx) {
@@ -1987,6 +2314,9 @@ window.YuvaGame = window.YuvaGame || {};
       }
       if (e.code === 'KeyV' && !e.repeat) {
         toggleCameraMode();
+      }
+      if (e.code === 'KeyH' && !e.repeat) {
+        activateHint({ preferHiddenRoom: false });
       }
       if (e.code === 'KeyE' && !e.repeat) {
         if (activeProximity && activeProximity.action) activeProximity.action();
@@ -2148,6 +2478,9 @@ window.YuvaGame = window.YuvaGame || {};
     burstAtPlot,
     syncTown,
     syncPlacedDecor,
+    activateHint,
+    clearHint,
+    getActiveHint: () => activeHint,
     clearEnvironmentInBounds,
     getEnvironmentCount: () => environmentObjects.length,
     toggleDecorMode,

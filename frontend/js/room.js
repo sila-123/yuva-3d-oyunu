@@ -36,6 +36,7 @@ window.YuvaGame = window.YuvaGame || {};
     G.state.room.targetId = chosen.id;
     G.state.room.guessed = false;
     G.state.room.hintRevealed = false;
+    if (G.world3d && G.world3d.clearHint) G.world3d.clearHint();
     // Nesneler kelime yazılmadan ÖNCE zaten 2 katlı dubleks evin içine ve kapalı dolaplara saklanmış olsun!
     spawnHiddenItems();
   }
@@ -177,6 +178,9 @@ window.YuvaGame = window.YuvaGame || {};
     }
 
     const remaining = G.state.room.spawnedItems.filter((it) => !it.collected).length;
+    if (G.world3d && G.world3d.clearHint) {
+      G.world3d.clearHint('hiddenItem', uid);
+    }
     G.save();
     updateHuntProgressUI();
 
@@ -262,6 +266,7 @@ window.YuvaGame = window.YuvaGame || {};
   }
 
   function openWordModal() {
+    if (G.world3d && G.world3d.clearHint) G.world3d.clearHint('wordGuess');
     render();
     if (els.wordModal) {
       els.wordModal.classList.remove('hidden');

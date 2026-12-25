@@ -200,6 +200,7 @@ window.YuvaGame = window.YuvaGame || {};
 
   function openShop(cat = 'grocery') {
     G.audio.click();
+    if (G.world3d && G.world3d.clearHint) G.world3d.clearHint('market');
     setCategory(cat);
     if (els.modal) els.modal.classList.remove('hidden');
   }

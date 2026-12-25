@@ -241,6 +241,7 @@ window.YuvaGame = window.YuvaGame || {};
   }
 
   function refreshAllModules() {
+    if (G.world3d && G.world3d.clearHint) G.world3d.clearHint();
     if (G.room && G.room.render) G.room.render();
     if (G.garden && G.garden.render) G.garden.render();
     if (G.town && G.town.render) G.town.render();
